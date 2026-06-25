@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Madina Aghazada — Apartment 14A · Exposé</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+:root{
+  --gold:#C9A96E;--gold-lt:#E8D09A;--gold-dk:#7A5A1E;
+  --bg:#050504;--sur:#0D0C0B;--brd:rgba(201,169,110,0.13);
+  --tx1:#EAE2CE;--tx2:#7A7470;--tx3:#2E2C2A;
+  --f1:'Georgia',serif;--f2:system-ui,-apple-system,sans-serif;
+}
+
+/* ─── AMBIENT BG CANVAS ─────────────────────────────────────── */
+#cv{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* ─── LAYOUT ────────────────────────────────────────────────── */
+body{
+  background:var(--bg);color:var(--tx1);font-family:var(--f2);
+  display:flex;flex-direction:column;
+}
+
+/* ─── HEADER ────────────────────────────────────────────────── */
+header{
+  position:relative;z-index:10;
+  height:62px;padding:0 2.4rem;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--brd);flex-shrink:0;
+  background:linear-gradient(to bottom,rgba(5,5,4,.96),rgba(5,5,4,.92));
+  backdrop-filter:blur(8px);
+}
+.hd-brand{display:flex;flex-direction:column;gap:2px}
+.hd-name{font-family:var(--f1);font-size:1.2rem;letter-spacing:.32em;color:var(--gold);font-weight:normal;text-transform:uppercase}
+.hd-sub{font-size:.42rem;letter-spacing:.44em;color:var(--tx3);text-transform:uppercase}
+.hd-stats{display:flex;gap:2rem;align-items:center}
+.hd-stat{text-align:center}
+.hd-val{font-family:var(--f1);font-size:1.1rem;color:var(--tx1);letter-spacing:.04em}
+.hd-key{font-size:.4rem;letter-spacing:.3em;color:var(--tx3);text-transform:uppercase;margin-top:1px}
+.hd-divider{width:1px;height:28px;background:var(--brd)}
+.hd-cta{
+  padding:.55rem 1.3rem;border:1px solid rgba(201,169,110,.4);background:transparent;
+  color:var(--gold);font-size:.44rem;letter-spacing:.28em;text-transform:uppercase;cursor:pointer;
+  transition:background .2s,color .2s;font-family:var(--f2);
+}
+.hd-cta:hover{background:var(--gold);color:var(--bg)}
+
+/* ─── MAIN ──────────────────────────────────────────────────── */
+#main{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  position:relative;z-index:5;overflow:hidden;padding:1.5rem;
+}
+
+/* ─── PLAN CONTAINER (3D PERSPECTIVE) ──────────────────────── */
+#plan-wrap{
+  position:relative;
+  perspective:1400px;perspective-origin:50% 50%;
+}
+#plan-card{
+  position:relative;
+  transform-style:preserve-3d;
+  transition:transform .12s cubic-bezier(.25,.1,.25,1);
+  will-change:transform;
+}
+/* Float is on the wrapper, not the card, so hotspots stay stable */
+#plan-wrap{
+  animation:float 7s ease-in-out infinite;
+}
+#plan-wrap.tilting{animation:none}
+@keyframes float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-7px)}
+}
+
+#plan-img{
+  display:block;
+  max-height:calc(100vh - 148px);
+  max-width:min(calc(100vw - 3rem),860px);
+  width:auto;height:auto;
+  border:1px solid var(--brd);
+  border-radius:1px;
+  box-shadow:
+    0 0 0 1px rgba(201,169,110,.05),
+    0 50px 140px rgba(0,0,0,.85),
+    0 0 80px rgba(201,169,110,.04),
+    inset 0 0 0 1px rgba(255,255,255,.02);
+  user-select:none;
+}
+
+/* ─── HOTSPOT LAYER ─────────────────────────────────────────── */
+#hs-layer{
+  position:absolute;inset:0;
+  pointer-events:none;
+}
+.hs{
+  position:absolute;
+  transform:translate(-50%,-50%);
+  pointer-events:all;
+  cursor:pointer;
+  z-index:2;
+}
+.hs-pulse{
+  position:relative;
+  width:14px;height:14px;
+}
+.hs-dot{
+  position:absolute;inset:0;
+  width:14px;height:14px;
+  border-radius:50%;
+  background:var(--gold);
+  box-shadow:0 0 8px rgba(201,169,110,.6);
+  transition:transform .2s,box-shadow .2s;
+}
+.hs:hover .hs-dot{
+  transform:scale(1.4);
+  box-shadow:0 0 16px rgba(201,169,110,.9);
+}
+.hs-ring{
+  position:absolute;
+  top:50%;left:50%;
+  width:14px;height:14px;
+  border-radius:50%;
+  border:1px solid var(--gold);
+  transform:translate(-50%,-50%);
+  animation:hs-expand 2.4s ease-out infinite;
+  opacity:0;
+}
+.hs-ring:nth-child(2){animation-delay:.9s}
+@keyframes hs-expand{
+  0%{transform:translate(-50%,-50%) scale(1);opacity:.7}
+  100%{transform:translate(-50%,-50%) scale(3.2);opacity:0}
+}
+
+/* Tooltip */
+.hs-tip{
+  position:absolute;
+  bottom:calc(100% + 10px);
+  left:50%;transform:translateX(-50%);
+  background:rgba(13,12,11,.9);
+  border:1px solid var(--brd);
+  padding:.3rem .65rem;
+  white-space:nowrap;
+  font-size:.44rem;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--gold);
+  pointer-events:none;
+  opacity:0;
+  transform:translateX(-50%) translateY(4px);
+  transition:opacity .2s,transform .2s;
+}
+.hs:hover .hs-tip{
+  opacity:1;
+  transform:translateX(-50%) translateY(0);
+}
+/* Arrow below tip */
+.hs-tip::after{
+  content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);
+  border:4px solid transparent;border-top-color:var(--brd);
+}
+
+/* ─── HINT ──────────────────────────────────────────────────── */
+#hint{
+  position:absolute;bottom:1.2rem;left:50%;transform:translateX(-50%);
+  font-size:.42rem;letter-spacing:.28em;color:var(--tx3);
+  text-transform:uppercase;z-index:6;
+  animation:blink 3.5s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:.3}50%{opacity:.85}}
+
+/* ─── FOOTER ────────────────────────────────────────────────── */
+footer{
+  position:relative;z-index:10;
+  height:44px;padding:0 2.4rem;
+  display:flex;align-items:center;justify-content:space-between;
+  border-top:1px solid var(--brd);flex-shrink:0;
+  background:rgba(5,5,4,.94);
+  backdrop-filter:blur(8px);
+  overflow:hidden;
+}
+#ft-rooms{
+  display:flex;gap:0;overflow-x:auto;scrollbar-width:none;
+}
+#ft-rooms::-webkit-scrollbar{display:none}
+.ft-btn{
+  background:none;border:none;padding:.3rem .9rem;
+  font-size:.42rem;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--tx3);cursor:pointer;transition:color .2s;
+  font-family:var(--f2);white-space:nowrap;
+  border-bottom:1px solid transparent;
+  transition:color .2s,border-color .2s;
+}
+.ft-btn:hover,.ft-btn.active{color:var(--gold);border-bottom-color:var(--gold)}
+.ft-right{
+  font-size:.4rem;letter-spacing:.24em;color:var(--tx3);text-transform:uppercase;
+  flex-shrink:0;margin-left:1.5rem;white-space:nowrap;
+}
+
+/* ─── ROOM OVERLAY ──────────────────────────────────────────── */
+#overlay{
+  position:fixed;inset:0;z-index:50;
+  display:grid;grid-template-columns:1fr;
+  opacity:0;pointer-events:none;
+  transition:opacity .45s ease;
+}
+#overlay.open{opacity:1;pointer-events:all}
+
+/* Photo fill */
+#ov-photo-wrap{
+  position:relative;overflow:hidden;background:#050504;
+}
+#ov-photo{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;
+  transform:scale(1.06);
+  transition:transform 9s cubic-bezier(.25,.1,.25,1);
+}
+#overlay.open #ov-photo{transform:scale(1)}
+
+/* Gradient overlays */
+#ov-photo-wrap::before{
+  content:'';position:absolute;inset:0;z-index:1;
+  background:
+    linear-gradient(to top,rgba(5,5,4,.92) 0%,rgba(5,5,4,.3) 40%,transparent 65%),
+    linear-gradient(to bottom,rgba(5,5,4,.6) 0%,transparent 18%);
+}
+
+/* Room info at bottom */
+#ov-info{
+  position:absolute;bottom:0;left:0;right:0;z-index:2;
+  padding:2rem 3rem 1.8rem;
+  display:flex;align-items:flex-end;justify-content:space-between;
+  transform:translateY(16px);
+  transition:transform .5s .15s ease;
+}
+#overlay.open #ov-info{transform:translateY(0)}
+
+.ov-i-left{}
+.ov-eyebrow{font-size:.44rem;letter-spacing:.36em;color:var(--gold);text-transform:uppercase;margin-bottom:.45rem}
+.ov-name{font-family:var(--f1);font-size:min(3vw,3rem);font-weight:normal;color:var(--tx1);letter-spacing:.05em;line-height:1}
+.ov-dim{font-size:.5rem;letter-spacing:.2em;color:var(--tx2);text-transform:uppercase;margin-top:.6rem}
+
+.ov-stats{display:flex;gap:2.5rem;flex-shrink:0}
+.ov-stat-val{font-family:var(--f1);font-size:min(2.5vw,2.2rem);color:var(--tx1);line-height:1}
+.ov-stat-key{font-size:.4rem;letter-spacing:.24em;color:var(--tx3);text-transform:uppercase;margin-top:4px}
+
+/* Progress bar */
+#ov-progress{
+  position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--tx3);z-index:3;
+}
+#ov-progress-fill{
+  height:100%;background:var(--gold);transition:width .3s ease;
+}
+
+/* Controls */
+.ov-btn-back{
+  position:absolute;top:1.5rem;left:1.8rem;z-index:3;
+  display:flex;align-items:center;gap:.5rem;
+  background:rgba(5,5,4,.7);border:1px solid var(--brd);
+  color:var(--tx2);font-size:.44rem;letter-spacing:.26em;text-transform:uppercase;
+  padding:.55rem 1rem;cursor:pointer;transition:color .2s,border-color .2s;font-family:var(--f2);
+}
+.ov-btn-back:hover{color:var(--gold);border-color:rgba(201,169,110,.5)}
+
+.ov-arrow{
+  position:absolute;top:50%;transform:translateY(-50%);z-index:3;
+  width:46px;height:46px;
+  background:rgba(5,5,4,.6);border:1px solid var(--brd);
+  color:var(--tx2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:color .2s,border-color .2s;
+}
+.ov-arrow:hover{color:var(--gold);border-color:rgba(201,169,110,.5)}
+#btn-prev{left:1.5rem}
+#btn-next{right:1.5rem}
+
+/* Room counter + dots */
+#ov-counter{
+  position:absolute;top:1.5rem;right:1.8rem;z-index:3;
+  display:flex;align-items:center;gap:.9rem;
+}
+.ov-counter-txt{font-size:.44rem;letter-spacing:.22em;color:var(--tx2);text-transform:uppercase}
+.ov-dots{display:flex;gap:5px;align-items:center}
+.odot{
+  width:4px;height:4px;border-radius:50%;background:var(--tx3);
+  cursor:pointer;transition:background .2s,transform .2s;
+}
+.odot.a{background:var(--gold);transform:scale(1.6)}
+
+/* Room strip at bottom of overlay */
+#ov-strip{
+  position:absolute;bottom:3.5rem;left:50%;transform:translateX(-50%);z-index:3;
+  display:flex;gap:.5rem;
+}
+.ov-strip-dot{
+  width:5px;height:5px;border-radius:50%;
+  background:rgba(201,169,110,.25);cursor:pointer;
+  transition:background .2s,transform .2s;
+}
+.ov-strip-dot.a{background:var(--gold);transform:scale(1.4)}
+
+/* ─── NO-IMAGE PLACEHOLDER ──────────────────────────────────── */
+.no-img-bg{
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,#0E0D0C 0%,#1A1815 50%,#0E0D0C 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:.8rem;
+}
+.no-img-icon{
+  width:48px;height:48px;border:1px solid var(--brd);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+}
+.no-img-txt{font-size:.5rem;letter-spacing:.28em;color:var(--tx3);text-transform:uppercase}
+</style>
+</head>
+<body>
+
+<canvas id="cv"></canvas>
+
+<!-- ══ HEADER ═══════════════════════════════════════════════════════════════ -->
+<header>
+  <div class="hd-brand">
+    <div class="hd-name">Madina Aghazada</div>
+    <div class="hd-sub">Apartment 14A &nbsp;·&nbsp; Premium Offering</div>
+  </div>
+  <div class="hd-stats">
+    <div class="hd-stat"><div class="hd-val">1,510</div><div class="hd-key">Sq Ft</div></div>
+    <div class="hd-divider"></div>
+    <div class="hd-stat"><div class="hd-val">3</div><div class="hd-key">Bedrooms</div></div>
+    <div class="hd-divider"></div>
+    <div class="hd-stat"><div class="hd-val">2.5</div><div class="hd-key">Bathrooms</div></div>
+    <div class="hd-divider"></div>
+    <div class="hd-stat"><div class="hd-val">14F</div><div class="hd-key">Floor</div></div>
+  </div>
+  <button class="hd-cta" onclick="openRoom(0)">Explore Rooms</button>
+</header>
+
+<!-- ══ MAIN (FLOOR PLAN) ═════════════════════════════════════════════════════ -->
+<div id="main">
+  <div id="plan-wrap">
+    <div id="plan-card">
+      <img id="plan-img" src="rooms/floorplan.jpg" alt="Apartment 14A Floor Plan" draggable="false"/>
+      <!-- Hotspot layer — positioned by JS to match rendered image size -->
+      <div id="hs-layer"></div>
+    </div>
+  </div>
+  <div id="hint">Hover any room &nbsp;·&nbsp; Click to explore &nbsp;·&nbsp; Drag to tilt</div>
+</div>
+
+<!-- ══ FOOTER ════════════════════════════════════════════════════════════════ -->
+<footer>
+  <div id="ft-rooms"></div>
+  <div class="ft-right">North Tower &nbsp;·&nbsp; City Views</div>
+</footer>
+
+<!-- ══ ROOM OVERLAY ══════════════════════════════════════════════════════════ -->
+<div id="overlay">
+  <div id="ov-photo-wrap">
+
+    <div id="no-img" class="no-img-bg" style="display:none">
+      <div class="no-img-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="2" y="5" width="16" height="12" rx="1" stroke="rgba(201,169,110,0.4)" stroke-width="1"/>
+          <circle cx="7" cy="10" r="2" stroke="rgba(201,169,110,0.4)" stroke-width="1"/>
+          <path d="M11 13L14 9L18 13" stroke="rgba(201,169,110,0.4)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="no-img-txt">Render Available on Request</div>
+    </div>
+
+    <img id="ov-photo" src="" alt="" onload="this.style.opacity=1" onerror="handleImgError()"/>
+
+    <div id="ov-info">
+      <div class="ov-i-left">
+        <div class="ov-eyebrow" id="ov-ey">Bedroom · Apartment 14A</div>
+        <div class="ov-name" id="ov-nm">Master Bedroom</div>
+        <div class="ov-dim" id="ov-dim">13'6" × 16'8"</div>
+      </div>
+      <div class="ov-stats">
+        <div>
+          <div class="ov-stat-val" id="ov-sqft">223</div>
+          <div class="ov-stat-key">Sq Ft</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="ov-progress"><div id="ov-progress-fill"></div></div>
+
+    <button class="ov-btn-back" onclick="closeOverlay()">
+      <svg width="11" height="11" viewBox="0 0 11 11" fill="none">
+        <path d="M9 5.5H2M5 2L1.5 5.5L5 9" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Floor Plan
+    </button>
+
+    <button class="ov-arrow" id="btn-prev" onclick="prevRoom()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M10 3L5 8L10 13" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <button class="ov-arrow" id="btn-next" onclick="nextRoom()">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M6 3L11 8L6 13" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+
+    <div id="ov-counter">
+      <div class="ov-counter-txt" id="ov-cnt">1 / 11</div>
+      <div class="ov-dots" id="ov-dots"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ══ ROOM DATA ═══════════════════════════════════════════════════════════════
+const ROOMS = [
+  {
+    id:'living_room', name:'Living Room', type:'Living Area',
+    dim:"16'6\" × 19'0\"", sqft:314,
+    img:'rooms/living-room.png',
+    // Hotspot position on floor plan image as percentage (left%, top%)
+    hx:18.5, hy:46
+  },
+  {
+    id:'dining_room', name:'Dining Area', type:'Dining',
+    dim:"11'6\" × 11'0\"", sqft:127,
+    img:'rooms/dining-room.png',
+    hx:17.5, hy:64
+  },
+  {
+    id:'balcony', name:'Balcony', type:'Outdoor',
+    dim:"17'0\" × 6'0\"", sqft:102,
+    img:'rooms/balcony.png',
+    hx:18, hy:13.5
+  },
+  {
+    id:'master_bedroom', name:'Master Bedroom', type:'Bedroom',
+    dim:"13'6\" × 16'8\"", sqft:223,
+    img:'rooms/bedroom-master.png',
+    hx:67, hy:36
+  },
+  {
+    id:'walk_in_closet', name:'Walk-in Closet', type:'Dressing',
+    dim:"8'0\" × 9'6\"", sqft:76,
+    img:'rooms/closet-walkin.png',
+    hx:83.5, hy:22
+  },
+  {
+    id:'master_bathroom', name:'Master Bathroom', type:'Bathroom',
+    dim:"10'0\" × 9'6\"", sqft:95,
+    img:'rooms/bathroom-master.png',
+    hx:82, hy:53
+  },
+  {
+    id:'bedroom_2', name:'Bedroom Two', type:'Bedroom',
+    dim:"11'0\" × 12'6\"", sqft:138,
+    img:'rooms/bedroom-2.png',
+    hx:55, hy:78
+  },
+  {
+    id:'bedroom_3', name:'Bedroom Three', type:'Bedroom',
+    dim:"10'6\" × 12'0\"", sqft:126,
+    img:'rooms/bedroom-3.png',
+    hx:80, hy:70
+  },
+  {
+    id:'shared_bathroom', name:'Shared Bathroom', type:'Bathroom',
+    dim:"8'6\" × 6'6\"", sqft:55,
+    img:'rooms/bathroom-shared.png',
+    hx:81, hy:61
+  },
+  {
+    id:'half_bath', name:'Powder Room', type:'Bathroom',
+    dim:"3'8\" × 6'6\"", sqft:24,
+    img:'rooms/bathroom-powder.png',
+    hx:36, hy:79
+  },
+  {
+    id:'kitchen', name:'Kitchen', type:'Kitchen',
+    dim:"13'0\" × 14'6\"", sqft:188,
+    img:'rooms/kitchen.png',
+    hx:48, hy:41
+  },
+  {
+    id:'entryway', name:'Entryway', type:'Entry',
+    dim:'', sqft:null,
+    img:'rooms/entryway.png',
+    hx:44, hy:74
+  },
+];
+
+// ── FOOTER TABS ──────────────────────────────────────────────────────────────
+const featured = ['living_room','master_bedroom','master_bathroom','balcony','walk_in_closet','dining_room','bedroom_2'];
+const ftRooms = document.getElementById('ft-rooms');
+featured.forEach(id => {
+  const r = ROOMS.find(x => x.id === id);
+  if (!r) return;
+  const b = document.createElement('button');
+  b.className = 'ft-btn';
+  b.textContent = r.name;
+  b.dataset.rid = id;
+  b.onclick = () => openRoom(ROOMS.indexOf(r));
+  ftRooms.appendChild(b);
+});
+
+// ── DOTS ─────────────────────────────────────────────────────────────────────
+const dotsWrap = document.getElementById('ov-dots');
+ROOMS.forEach((r, i) => {
+  const d = document.createElement('div');
+  d.className = 'odot';
+  d.onclick = () => { curIdx = i; loadRoom(); };
+  dotsWrap.appendChild(d);
+});
+
+// ── HOTSPOTS ─────────────────────────────────────────────────────────────────
+const hsLayer  = document.getElementById('hs-layer');
+const planImg  = document.getElementById('plan-img');
+
+function buildHotspots() {
+  hsLayer.innerHTML = '';
+  const iw = planImg.offsetWidth;
+  const ih = planImg.offsetHeight;
+  if (!iw || !ih) return;
+
+  ROOMS.forEach((r, i) => {
+    const hs = document.createElement('div');
+    hs.className = 'hs';
+    hs.style.left = r.hx + '%';
+    hs.style.top  = r.hy + '%';
+    hs.innerHTML = `
+      <div class="hs-pulse">
+        <div class="hs-ring"></div>
+        <div class="hs-ring"></div>
+        <div class="hs-dot"></div>
+      </div>
+      <div class="hs-tip">${r.name}</div>`;
+    hs.addEventListener('click', () => openRoom(i));
+    hsLayer.appendChild(hs);
+  });
+}
+
+// Rebuild hotspots whenever plan image size changes
+const ro = new ResizeObserver(buildHotspots);
+ro.observe(planImg);
+planImg.addEventListener('load', buildHotspots);
+if (planImg.complete) buildHotspots();
+
+// ── OVERLAY STATE ─────────────────────────────────────────────────────────────
+let curIdx = 0;
+let isOpen = false;
+
+function openRoom(idx) {
+  curIdx = idx;
+  isOpen = true;
+  loadRoom();
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closeOverlay() {
+  document.getElementById('overlay').classList.remove('open');
+  isOpen = false;
+  updateFooterTabs(-1);
+}
+
+function nextRoom() { curIdx = (curIdx + 1) % ROOMS.length; loadRoom(); }
+function prevRoom() { curIdx = (curIdx - 1 + ROOMS.length) % ROOMS.length; loadRoom(); }
+
+function handleImgError() {
+  document.getElementById('no-img').style.display = 'flex';
+  document.getElementById('ov-photo').style.opacity = '0';
+}
+
+function loadRoom() {
+  const r = ROOMS[curIdx];
+
+  // Reset Ken Burns
+  const ph = document.getElementById('ov-photo');
+  ph.style.transition = 'none';
+  ph.style.transform = 'scale(1.06)';
+  ph.style.opacity = '0';
+  document.getElementById('no-img').style.display = 'none';
+  ph.src = '';
+
+  requestAnimationFrame(() => {
+    ph.style.transition = 'transform 9s cubic-bezier(.25,.1,.25,1), opacity .4s ease';
+    ph.src = r.img;
+    ph.style.transform = 'scale(1)';
+    ph.style.opacity = '1';
+  });
+
+  // Info
+  document.getElementById('ov-ey').textContent = r.type + ' · Apartment 14A';
+  document.getElementById('ov-nm').textContent = r.name;
+  document.getElementById('ov-dim').textContent = r.dim;
+  document.getElementById('ov-sqft').textContent = r.sqft ?? '—';
+
+  // Counter
+  document.getElementById('ov-cnt').textContent = `${curIdx + 1} / ${ROOMS.length}`;
+
+  // Progress bar
+  document.getElementById('ov-progress-fill').style.width = ((curIdx + 1) / ROOMS.length * 100) + '%';
+
+  // Dots
+  document.querySelectorAll('.odot').forEach((d, i) => d.classList.toggle('a', i === curIdx));
+
+  // Footer
+  updateFooterTabs(r.id);
+}
+
+function updateFooterTabs(activeId) {
+  document.querySelectorAll('.ft-btn').forEach(b => b.classList.toggle('active', b.dataset.rid === activeId));
+}
+
+// ── KEYBOARD ─────────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (!isOpen) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); nextRoom(); }
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   { e.preventDefault(); prevRoom(); }
+  if (e.key === 'Escape') closeOverlay();
+});
+
+// ── 3D TILT ON MOUSE MOVE ────────────────────────────────────────────────────
+const main      = document.getElementById('main');
+const planWrap  = document.getElementById('plan-wrap');
+const planCard  = document.getElementById('plan-card');
+let rafId;
+
+main.addEventListener('mousemove', e => {
+  if (isOpen) return;
+  planWrap.classList.add('tilting');
+  cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(() => {
+    const r = main.getBoundingClientRect();
+    const dx = (e.clientX - (r.left + r.width  / 2)) / (r.width  / 2);
+    const dy = (e.clientY - (r.top  + r.height / 2)) / (r.height / 2);
+    planCard.style.transform = `rotateX(${-dy * 4.5}deg) rotateY(${dx * 4.5}deg)`;
+  });
+}, { passive: true });
+
+main.addEventListener('mouseleave', () => {
+  planWrap.classList.remove('tilting');
+  planCard.style.transform = '';
+});
+
+// Touch tilt
+let touchActive = false;
+main.addEventListener('touchstart', () => { touchActive = true; planWrap.classList.add('tilting'); }, { passive: true });
+main.addEventListener('touchmove', e => {
+  if (!touchActive || isOpen) return;
+  const t = e.touches[0];
+  const r = main.getBoundingClientRect();
+  const dx = (t.clientX - (r.left + r.width  / 2)) / (r.width  / 2);
+  const dy = (t.clientY - (r.top  + r.height / 2)) / (r.height / 2);
+  planCard.style.transform = `rotateX(${-dy * 3.5}deg) rotateY(${dx * 3.5}deg)`;
+}, { passive: true });
+main.addEventListener('touchend', () => {
+  touchActive = false;
+  planWrap.classList.remove('tilting');
+  planCard.style.transform = '';
+});
+
+// ── AMBIENT PARTICLE CANVAS ───────────────────────────────────────────────────
+(function() {
+  const cv  = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  let W, H;
+
+  function resize() {
+    W = cv.width  = window.innerWidth;
+    H = cv.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Two layers: gold dust (fine) + large soft glow orbs
+  const DUST = Array.from({ length: 55 }, () => ({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    r: Math.random() * 1.1 + 0.2,
+    vx: (Math.random() - 0.5) * 0.12,
+    vy: -(Math.random() * 0.14 + 0.04),
+    a: Math.random() * 0.25 + 0.04,
+    ph: Math.random() * Math.PI * 2,
+  }));
+
+  const ORBS = Array.from({ length: 3 }, () => ({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    r: 200 + Math.random() * 180,
+    vx: (Math.random() - 0.5) * 0.06,
+    vy: (Math.random() - 0.5) * 0.06,
+    a: 0.012 + Math.random() * 0.01,
+  }));
+
+  function tick() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Orbs — large soft radial glow
+    ORBS.forEach(o => {
+      o.x += o.vx; o.y += o.vy;
+      if (o.x < -o.r)   o.x = W + o.r;
+      if (o.x > W + o.r) o.x = -o.r;
+      if (o.y < -o.r)   o.y = H + o.r;
+      if (o.y > H + o.r) o.y = -o.r;
+      const g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+      g.addColorStop(0, `rgba(201,169,110,${o.a})`);
+      g.addColorStop(1, 'rgba(201,169,110,0)');
+      ctx.beginPath();
+      ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+      ctx.fillStyle = g;
+      ctx.fill();
+    });
+
+    // Dust — fine rising particles
+    const t = performance.now() / 1000;
+    DUST.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.ph += 0.013;
+      if (p.y < -5) { p.y = H + 5; p.x = Math.random() * W; }
+      if (p.x < -5) p.x = W + 5;
+      if (p.x > W + 5) p.x = -5;
+      const a = p.a * (0.55 + 0.45 * Math.sin(p.ph));
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(201,169,110,${a})`;
+      ctx.fill();
+    });
+
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+</script>
+</body>
+</html>
